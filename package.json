@@ -1,0 +1,23 @@
+{
+  "name": "wexingame-carsort",
+  "version": "1.0.0",
+  "private": true,
+  "description": "萌宠停停乐 (Pet Car Sort) - 微信小游戏 IAA 车道颜色分类益智游戏",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build:web": "node scripts/build.mjs --target=web",
+    "build:wx": "node scripts/build.mjs --target=wx",
+    "build": "npm run build:web && npm run build:wx",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

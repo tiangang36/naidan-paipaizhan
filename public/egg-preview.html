@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Three.js 蛋形角色 3D 建模预览</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #FAF5ED;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #3B3226;
+    }
+
+    #egg-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #egg-canvas:active {
+      cursor: grabbing;
+    }
+
+    .hud-badge {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 252, 246, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(90, 74, 52, 0.12);
+      box-shadow: 0 8px 24px rgba(80, 62, 36, 0.08);
+      pointer-events: none;
+      max-width: min(440px, calc(100vw - 32px));
+    }
+    .hud-badge h1 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .hud-badge p {
+      margin: 3px 0 0;
+      font-size: 11px;
+      color: #7D6E59;
+    }
+
+    .control-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+      padding: 10px 16px;
+      border-radius: 20px;
+      background: rgba(255, 252, 246, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(90, 74, 52, 0.14);
+      box-shadow: 0 12px 32px rgba(72, 56, 32, 0.12);
+    }
+
+    .dock-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 12px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-grid {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      max-width: 780px;
+    }
+
+    .divider {
+      width: 1px;
+      height: 22px;
+      background: rgba(90, 74, 52, 0.14);
+    }
+
+    .view-btn, .mode-btn {
+      border: 1px solid rgba(90, 74, 52, 0.14);
+      background: rgba(255, 255, 255, 0.85);
+      color: #4A3E2F;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .view-btn:hover, .mode-btn:hover {
+      background: #FFF6DF;
+    }
+    .view-btn.active, .mode-btn.active {
+      background: #E8B838;
+      color: #2D2209;
+      border-color: #D29E21;
+      font-weight: 700;
+    }
+
+    .swatch-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 0 0 1px rgba(90, 74, 52, 0.24);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      padding: 0;
+      font-size: 9px;
+      font-weight: 800;
+      color: rgba(45, 34, 9, 0.85);
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.72);
+    }
+    .swatch-btn.dark-text {
+      color: #FFFDF8;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+    .swatch-btn:hover {
+      transform: scale(1.1);
+    }
+    .swatch-btn.active {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2.5px #5B4828;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4A3E2F;
+      cursor: pointer;
+    }
+    .toggle-label input {
+      accent-color: #D29E21;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .divider { display: none; }
+      .hud-badge { display: none; }
+      .swatch-btn { width: 22px; height: 22px; font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="egg-canvas"></canvas>
+
+  <div class="hud-badge">
+    <h1 id="egg-title">🥚 #8 柠檬黄 · 经典原蛋</h1>
+    <p id="egg-subtitle">17 款蛋形 3D 角色（16 游戏色 + 盲盒）· 拖拽旋转 · 滚轮缩放</p>
+  </div>
+
+  <div class="control-dock">
+    <div class="dock-row">
+      <div class="ctrl-group" aria-label="展示模式">
+        <button class="mode-btn active" data-mode="single">单只精览</button>
+        <button class="mode-btn" data-mode="gallery">全家福 (17只)</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="ctrl-group" aria-label="视角切换">
+        <button class="view-btn active" data-view="front">正面</button>
+        <button class="view-btn" data-view="threeQuarter">3/4</button>
+        <button class="view-btn" data-view="side">侧面</button>
+        <button class="view-btn" data-view="top">俯视</button>
+        <button class="view-btn" data-view="back">背面</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="ctrl-group">
+        <label class="toggle-label">
+          <input type="checkbox" id="chk-idle" checked />
+          <span>呼吸眨眼</span>
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="chk-rotate" />
+          <span>自动旋转</span>
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="chk-wireframe" />
+          <span>线框</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="dock-row">
+      <div class="ctrl-group swatch-grid" id="egg-swatches" aria-label="蛋形角色切换"></div>
+    </div>
+  </div>
+
+  <script src="./egg-preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>奶蛋排排站 · 300 关 + 机制展示 (微信小游戏预览)</title>
+  <style>
+    :root {
+      --bg-page: linear-gradient(135deg, #f8fafc 0%, #fff7ed 50%, #eff6ff 100%);
+      --panel-bg: rgba(255, 255, 255, 0.94);
+      --border-soft: rgba(41, 37, 36, 0.12);
+      --text-main: #292524;
+      --text-sub: #78716c;
+      --accent: #f97316;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .app-shell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 12px;
+    }
+
+    .phone-frame {
+      position: relative;
+      height: min(94vh, 844px);
+      width: min(94vw, calc(min(94vh, 844px) * 9 / 19.5));
+      min-width: 320px;
+      background: #1c1917;
+      border-radius: 36px;
+      padding: 10px;
+      box-shadow: 0 24px 60px rgba(28, 25, 23, 0.24), 0 0 0 2px rgba(255, 255, 255, 0.7) inset;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #fdf6ee;
+    }
+
+    #game-canvas-3d {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #game-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .wx-capsule {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 87px;
+      height: 32px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .wx-capsule.hidden { display: none; }
+    .wx-capsule-dots { font-size: 13px; font-weight: 900; color: #222; }
+    .wx-capsule-divider { width: 1px; height: 16px; background: rgba(0, 0, 0, 0.16); }
+    .wx-capsule-circle {
+      width: 14px; height: 14px; border-radius: 50%; border: 2px solid #222;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wx-capsule-circle::after {
+      content: ""; width: 4px; height: 4px; border-radius: 50%; background: #222;
+    }
+
+    .sim-banner {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 6px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fffdf6 0%, #ffeac5 100%);
+      border: 2.4px solid #5B3A1E;
+      box-shadow: 0 3px 0 rgba(91, 58, 30, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      z-index: 20;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .sim-banner.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+    }
+    .sim-banner-badge {
+      font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      background: #ffc93c; color: #5B3A1E; border: 1.5px solid #5B3A1E; font-weight: 900;
+    }
+    .sim-banner-title { font-size: 12px; font-weight: 800; color: #5B3A1E; margin-top: 2px; }
+    .sim-banner-cta {
+      font-size: 11px; font-weight: 900; padding: 5px 12px;
+      border-radius: 999px; background: linear-gradient(180deg, #9bea5a, #4dbb2c);
+      color: #fff; border: 2px solid #5B3A1E; box-shadow: 0 2px 0 #2e8a1c;
+    }
+
+    .sim-ad-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(45, 24, 10, 0.72);
+      backdrop-filter: blur(5px);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .sim-ad-overlay.hidden { display: none; }
+    .sim-ad-card {
+      width: 100%; border-radius: 26px;
+      background: #FFF8EA;
+      border: 3.5px solid #5B3A1E;
+      box-shadow: 0 8px 0 rgba(91, 58, 30, 0.35), 0 18px 36px rgba(0, 0, 0, 0.3);
+      color: #5B3A1E; padding: 20px; text-align: center;
+    }
+    .sim-ad-tag {
+      display: inline-block; font-size: 11px; font-weight: 900;
+      padding: 4px 12px; border-radius: 999px;
+      background: #FFC93C; color: #5B3A1E; border: 2px solid #5B3A1E; margin-bottom: 10px;
+    }
+    .sim-ad-visual {
+      height: 140px; border-radius: 18px;
+      background: linear-gradient(135deg, #ffc94d 0%, #ff8a3d 100%);
+      border: 2.6px solid #5B3A1E;
+      color: #fff;
+      text-shadow: 0 2px 0 rgba(91, 58, 30, 0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin: 10px 0 14px;
+    }
+    .sim-ad-visual-emoji { font-size: 44px; }
+    .sim-ad-visual-text { font-size: 13px; font-weight: 800; margin-top: 6px; padding: 0 10px; }
+    .sim-ad-countdown { font-size: 13px; font-weight: 800; color: #7A4A22; margin-bottom: 14px; }
+    .sim-ad-actions { display: flex; gap: 10px; justify-content: center; }
+    .sim-btn {
+      border: 2.5px solid #5B3A1E; border-radius: 999px; padding: 10px 18px;
+      font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    .sim-btn-primary {
+      background: linear-gradient(180deg, #9bea5a, #4dbb2c); color: #fff;
+      box-shadow: 0 3px 0 #2e8a1c;
+    }
+    .sim-btn-primary:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+    .sim-btn-ghost {
+      background: #ffeac5; color: #7A4A22; box-shadow: 0 3px 0 #d9a867;
+    }
+
+    .debug-dock {
+      width: 320px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(28, 25, 23, 0.12);
+      overflow: hidden;
+    }
+    .debug-dock.collapsed .debug-body { display: none; }
+    .debug-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; background: #fff7ed; border-bottom: 1px solid var(--border-soft);
+    }
+    .debug-header h2 { margin: 0; font-size: 14px; font-weight: 800; }
+    .debug-toggle {
+      border: 1px solid var(--border-soft); background: #fff;
+      border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .debug-body {
+      padding: 12px 14px 16px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 10px; font-size: 12px;
+    }
+    .debug-section {
+      background: #fafaf9; border: 1px solid rgba(41, 37, 36, 0.08);
+      border-radius: 12px; padding: 10px;
+    }
+    .debug-section-title { font-weight: 800; margin-bottom: 6px; color: #44403c; }
+    .debug-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .debug-input, .debug-select {
+      border: 1px solid rgba(41, 37, 36, 0.2); border-radius: 8px;
+      padding: 5px 8px; font-size: 12px; background: #fff;
+    }
+    .debug-input { width: 68px; }
+    .dbg-btn {
+      border: none; border-radius: 8px; padding: 6px 10px; font-size: 12px;
+      font-weight: 700; background: #ffedd5; color: #9a3412; cursor: pointer;
+    }
+    .dbg-btn.primary { background: var(--accent); color: #fff; }
+    .dbg-btn.danger { background: #fee2e2; color: #b91c1c; }
+    .debug-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .stat-pill {
+      background: #fff; border: 1px solid rgba(41, 37, 36, 0.08);
+      border-radius: 8px; padding: 6px 8px;
+    }
+    .stat-pill span { display: block; font-size: 10px; color: var(--text-sub); }
+    .stat-pill strong { font-size: 12px; }
+    .slider-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+    .slider-row input[type="range"] { flex: 1; }
+
+    @media (max-width: 860px) {
+      .app-shell { padding: 0; }
+      .phone-frame {
+        width: 100vw; height: 100vh; border-radius: 0; padding: 0; box-shadow: none;
+      }
+      .phone-screen { border-radius: 0; }
+      .debug-dock { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="phone-frame">
+      <div class="phone-screen" id="phone-screen">
+        <canvas id="game-canvas-3d"></canvas>
+        <canvas id="game-canvas"></canvas>
+
+        <div class="wx-capsule" id="wx-capsule" title="微信右上角胶囊安全区">
+          <span class="wx-capsule-dots">•••</span>
+          <span class="wx-capsule-divider"></span>
+          <span class="wx-capsule-circle"></span>
+        </div>
+
+        <div class="sim-banner hidden" id="sim-banner">
+          <div>
+            <span class="sim-banner-badge">Banner 广告占位</span>
+            <div class="sim-banner-title">微信流量主底部安全区预览</div>
+          </div>
+          <div class="sim-banner-cta">预览</div>
+        </div>
+
+        <div class="sim-ad-overlay hidden" id="sim-ad-overlay">
+          <div class="sim-ad-card">
+            <div class="sim-ad-tag" id="sim-ad-tag">微信激励视频广告模拟</div>
+            <div class="sim-ad-visual">
+              <div class="sim-ad-visual-emoji" id="sim-ad-emoji">🥚⚡🎁</div>
+              <div class="sim-ad-visual-text" id="sim-ad-scene">观看完整视频即可领取奖励</div>
+            </div>
+            <div class="sim-ad-countdown" id="sim-ad-countdown">还需观看 3 秒即可获得奖励</div>
+            <div class="sim-ad-actions">
+              <button class="sim-btn sim-btn-ghost" id="sim-ad-close">放弃并关闭</button>
+              <button class="sim-btn sim-btn-primary" id="sim-ad-claim" disabled>领取奖励</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="debug-dock" id="debug-dock">
+      <div class="debug-header">
+        <h2>🥚 奶蛋排排站 · 300 关调试台</h2>
+        <button class="debug-toggle" id="dbg-collapse">收起</button>
+      </div>
+      <div class="debug-body">
+        <div class="debug-section">
+          <div class="debug-section-title">关卡与机制测试 (0=展示关, 1~300)</div>
+          <div class="debug-row">
+            <input class="debug-input" id="dbg-level-input" type="number" min="0" max="300" value="1" />
+            <button class="dbg-btn primary" id="dbg-jump-level">跳关试玩</button>
+            <button class="dbg-btn" id="dbg-open-showcase" style="background:#EDE9FE;color:#6D28D9;">🎨 机制展示关</button>
+          </div>
+          <div class="debug-row" style="margin-top: 6px;">
+            <select class="debug-select" id="dbg-milestone-select" style="width:100%;">
+              <option value="">按机制直达精选关卡...</option>
+            </select>
+          </div>
+          <div class="debug-row" style="margin-top: 8px;">
+            <button class="dbg-btn" id="dbg-grant-boosters">解锁全道具+5</button>
+            <button class="dbg-btn danger" id="dbg-trigger-fail">测试失败复活弹窗</button>
+            <button class="dbg-btn" id="dbg-toggle-capsule">切换微信胶囊</button>
+            <button class="dbg-btn" id="dbg-zero-boosters">道具清零(测分享/广告)</button>
+          </div>
+          <label class="debug-row" style="margin-top: 8px; cursor: pointer;">
+            <input type="checkbox" id="dbg-color-nums" />
+            <span>在奶蛋上显示 ColorID 数字</span>
+          </label>
+        </div>
+
+        <div class="debug-section">
+          <div class="debug-section-title">手感与速度实时热调</div>
+          <div class="slider-row">
+            <span>基础车速(u/s)</span>
+            <input type="range" id="dbg-base-speed" min="4" max="20" step="0.5" value="11" />
+            <strong id="dbg-base-speed-val">11</strong>
+          </div>
+          <div class="slider-row">
+            <span>主动加速倍率</span>
+            <input type="range" id="dbg-speedup-mult" min="1.2" max="3.5" step="0.1" value="1.8" />
+            <strong id="dbg-speedup-mult-val">1.8</strong>
+          </div>
+          <div class="slider-row">
+            <span>终局冲刺倍率</span>
+            <input type="range" id="dbg-fastgame-mult" min="1.5" max="5" step="0.2" value="2.8" />
+            <strong id="dbg-fastgame-mult-val">2.8</strong>
+          </div>
+        </div>
+
+        <div class="debug-section">
+          <div class="debug-section-title">实时状态与广告模式</div>
+          <div class="debug-row">
+            <label for="dbg-ad-mode">广告/分享回包:</label>
+            <select class="debug-select" id="dbg-ad-mode">
+              <option value="interactive">弹窗倒计时 (默认)</option>
+              <option value="instant_success">秒成功</option>
+              <option value="cancel">模拟中途关闭</option>
+              <option value="fail">模拟加载失败</option>
+            </select>
+          </div>
+          <div class="debug-stats">
+            <div class="stat-pill"><span>当前关卡</span><strong id="st-level">-</strong></div>
+            <div class="stat-pill"><span>传送带容量</span><strong id="st-road">-</strong></div>
+            <div class="stat-pill"><span>分享领取完成</span><strong id="st-shares">0</strong></div>
+            <div class="stat-pill"><span>激励视频完成</span><strong id="st-rewarded">0</strong></div>
+          </div>
+          <div id="st-meta" style="margin-top:6px;color:#78716c;">-</div>
+        </div>
+
+        <div class="debug-section">
+          <div class="debug-row">
+            <button class="dbg-btn danger" id="dbg-reset-save">清空存档并重开第1关</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="./bundle.js"></script>
+</body>
+</html>

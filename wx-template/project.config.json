@@ -1,0 +1,20 @@
+{
+  "description": "奶蛋排排站 微信小游戏项目配置，上线前请将 appid 替换为你的正式小游戏 AppID",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": true,
+    "es6": false,
+    "enhance": false,
+    "postcss": false,
+    "minified": false,
+    "newFeature": true
+  },
+  "compileType": "game",
+  "libVersion": "3.4.0",
+  "appid": "wx83dd0cdf05cc1980",
+  "projectname": "naidan-paipaizhan",
+  "simulatorType": "wechat",
+  "condition": {}
+}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.tmp/
+*.log
+.DS_Store
+holo-card-yanxianxian/
+backup/
+docs/carsort-apk-reverse-engineering.md
+scripts/extract-all-levels.py
